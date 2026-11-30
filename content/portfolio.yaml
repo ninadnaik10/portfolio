@@ -7,7 +7,7 @@
 # `cover:` on a project points at a screenshot under public/covers/.
 # `logo:` on any experience, programme, project or contribution points at a
 # file under public/logos/. Until that file exists the card shows the entry's
-# initials instead — see public/logos/README.md.
+# initials instead. See public/logos/README.md.
 # ---------------------------------------------------------------------------
 
 profile:
@@ -80,20 +80,23 @@ experience:
         IVR-facing actions for Genpact, and 22 customer-written Python scripts
         ported into standard platform actions for HDFC ERGO.
       - >-
-        Built MCP and A2A agent infrastructure on mcp-context-forge, the Python
-        gateway fronting every tool call an agent makes. Extended external A2A
-        agents to full OAuth by carrying credential references through the gRPC
-        interface instead of raw secrets, resolved at run time, and wrapped an
-        external MCP server as a first-class platform connector with credential
+        Built MCP and A2A agent infrastructure with Commotion's integration
+        team: the FastAPI gateway fronting every tool call an agent makes.
+        Personally owned tool discovery, tool-call execution, the
+        authentication and authorization layer, and the latency-driven
+        optimisation of the gateway. Extended external A2A agents to full
+        OAuth by carrying credential references through the gRPC interface
+        instead of raw secrets, resolved at run time, and wrapped an external
+        MCP server as a first-class platform connector with credential
         verification that fails at creation rather than at call time.
       - >-
-        Load-tested the MCP gateway under simulated voice-call concurrency with
-        a harness that holds persistent SSE sessions through the MCP protocol
-        handshake and issues tool calls on a conversational cadence. Swept 40 to
-        500 concurrent sessions against pod count, Gunicorn workers, CPU limits
-        and tool type, capturing p50 to p99 tail latency to set production pod
-        sizing and the threshold for scaling horizontally rather than
-        vertically.
+        Built and ran the load-test harness that simulated voice-call
+        concurrency against the MCP gateway: it holds persistent SSE sessions
+        through the MCP protocol handshake and issues tool calls on a
+        conversational cadence. Swept 40 to 500 concurrent sessions against pod
+        count, Gunicorn workers, CPU limits and tool type, capturing p50 to
+        p99 tail latency to set production pod sizing and the threshold for
+        scaling horizontally rather than vertically.
       - >-
         Diagnosed and fixed an OAuth flow that broke under pod autoscaling. The
         SSE session was held in local process memory, so the provider's callback
@@ -102,19 +105,28 @@ experience:
         store with Redis Pub/Sub keyed by session ID to decouple session
         ownership from request routing.
       - >-
+        Cut roughly 200 ms from every agent tool call in the gateway by
+        replacing a loopback HTTP self-call with an in-process handler, taking
+        p99 tool-call latency from about 300 ms to 100 ms.
+      - >-
         Optimised the gateway's hottest query paths by adding composite
         (name, enabled) indexes to the tool and A2A agent tables through
         Alembic, the predicate executed on every single tool call and agent
-        invocation, while deliberately excluding a table whose lookups are
-        always by primary key. Replaced per-request Postgres clients with
-        cached connection pools that evict themselves on fatal errors.
+        invocation, cutting about 20 ms from the per-call lookup path, while
+        deliberately excluding a table whose lookups are always by primary key.
+        Fixed recurring "too many connections" errors in both the MCP gateway
+        and the integration service by replacing per-request Postgres clients
+        with cached connection pools: one hot connection kept alive, a cap of
+        five connections, and pools that evict themselves on fatal errors.
       - >-
-        Engineered enterprise authentication across OAuth 2.0 authorization-code
-        and client-credentials flows, including in-app SHA-256 SAML bearer
-        assertion signing for SAP SuccessFactors, which issues no refresh token,
-        a multi-tenant fix replacing a hardcoded Atlassian cloudId that routed
-        every customer's requests to a single tenant, and credential-scoped
-        action maps so an agent only sees the actions its credential can run.
+        Engineered enterprise authentication and authorization across OAuth 2.0
+        authorization-code and client-credentials flows. Customer credentials
+        are handled as references rather than raw secrets, resolved at run time,
+        and credential-scoped action maps mean an agent only sees the actions
+        its credential can run. Covers in-app SHA-256 SAML bearer assertion
+        signing for SAP SuccessFactors, which issues no refresh token, and a
+        multi-tenant fix replacing a hardcoded Atlassian cloudId that routed
+        every customer's requests to a single tenant.
       - >-
         Hardened the platform's security and supply chain: cleared Trivy and
         Black Duck Polaris findings through non-root container execution,
@@ -182,7 +194,7 @@ experience:
 # Mentorships and programmes render as a timeline; contributions as cards.
 open_source:
   programs:
-    - company: The Linux Foundation — LFX
+    - company: The Linux Foundation (LFX)
       logo: /logos/lfx.png
       role: Linux Kernel Mentorship Program Mentee
       type: Spring 2026
@@ -293,7 +305,7 @@ projects:
 # a monogram tile, so adding a skill here never breaks the grid.
 #
 # Grouped by layer, and ordered within each group by how central it is to the
-# work rather than alphabetically — the first few in each row are what you
+# work rather than alphabetically: the first few in each row are what you
 # actually reach for.
 skills:
   - group: Languages
