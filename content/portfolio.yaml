@@ -241,6 +241,19 @@ open_source:
       url: https://github.com/CircuitVerse/CircuitVerse/commits/master/?author=ninadnaik10
 
 projects:
+  - name: "Agent vs Agent: The Interview"
+    cover: /covers/a2a-interview.png
+    date: December 2026
+    description: >-
+      Two AI agents run a job interview over the real A2A protocol. The Hiring
+      Agent builds a live rubric from the job description and probes the
+      Candidate Agent's resume-grounded answers, with streaming chat, suspicion
+      tracking, a raw protocol inspector, and a final scorecard that reveals
+      embellished claims.
+    stack: [Python, FastAPI, React.js, TypeScript, A2A, OpenAI, Vite, SSE]
+    url: https://agent-vs-agent-interview.ninadnaik.me/
+    repo: https://github.com/ninadnaik10/agent-vs-agent-interview
+
   - name: Redspot
     cover: /covers/redspot.webp
     date: June 2026
