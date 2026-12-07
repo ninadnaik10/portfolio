@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "seo:check": "node scripts/check-seo.mjs",
     "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {

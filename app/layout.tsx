@@ -4,6 +4,15 @@ import Script from "next/script";
 
 import { Providers } from "@/app/providers";
 import { getContent } from "@/lib/content";
+import {
+  LFX_MENTEE,
+  PAGE_DESCRIPTION,
+  PAGE_TITLE,
+  PERSON_ID,
+  PROFILE_ID,
+  SITE,
+  WEBSITE_ID,
+} from "@/lib/seo";
 
 import "./globals.css";
 
@@ -21,9 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 const GA_ID = "G-DXE20LWGMY";
 
 const { about, profile, socials } = getContent();
-const SITE_URL = "https://ninadnaik.me";
-const description =
-  about[0] ?? `${profile.name} - ${profile.role}. ${profile.tagline}`;
+const visibleDescription = about[0] ?? PAGE_DESCRIPTION;
 
 const ogImage = {
   alt: `${profile.name} - ${profile.role}`,
@@ -33,47 +40,75 @@ const ogImage = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: `${profile.name} - ${profile.role}`,
-  description,
+  metadataBase: new URL(SITE),
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   alternates: {
-    canonical: "/",
-    // Point text-oriented consumers at the plain-text summary rather than
-    // making them parse a page that is mostly markup.
+    canonical: SITE,
     types: { "text/plain": "/llms.txt" },
   },
   openGraph: {
-    title: `${profile.name} - ${profile.role}`,
-    description,
-    url: SITE_URL,
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: SITE,
     siteName: profile.name,
     type: "profile",
     images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${profile.name} - ${profile.role}`,
-    description,
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
     images: [ogImage],
   },
+  robots: { index: true, follow: true },
 };
 
+const sameAs = [
+  ...socials.filter((item) => !item.url.startsWith("mailto:")).map((item) => item.url),
+  LFX_MENTEE,
+];
+
 /**
- * Structured data so crawlers that never execute JS still get the identity
- * graph, not just prose.
+ * Values here are also rendered on the page: name, role, location, email,
+ * the opening summary, and the profile links.
  */
-const personSchema = {
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: profile.role,
-  description,
-  url: SITE_URL,
-  ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
-  ...(profile.location ? { address: profile.location } : {}),
-  sameAs: socials
-    .filter((s) => !s.url.startsWith("mailto:"))
-    .map((s) => s.url),
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: profile.name,
+      url: `${SITE}/`,
+      jobTitle: profile.role,
+      description: visibleDescription,
+      email: profile.email,
+      address: profile.location
+        ? {
+            "@type": "PostalAddress",
+            addressLocality: "Mumbai",
+            addressCountry: "India",
+          }
+        : undefined,
+      sameAs,
+    },
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE}/`,
+      name: profile.name,
+      description: PAGE_DESCRIPTION,
+      publisher: { "@id": PERSON_ID },
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": PROFILE_ID,
+      url: `${SITE}/`,
+      name: PAGE_TITLE,
+      mainEntity: { "@id": PERSON_ID },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -83,9 +118,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       suppressHydrationWarning
     >
+      <head>
+        <link href="/llms.txt" rel="describedby" type="text/plain" />
+      </head>
       <body className="bg-background text-foreground flex min-h-full flex-col">
         <script
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
           type="application/ld+json"
         />
         <Providers>{children}</Providers>

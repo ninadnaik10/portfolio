@@ -10,6 +10,14 @@ import type { Work } from "@/lib/content";
 
 const GitHubIcon = socialIcons.github;
 
+/** Intrinsic sizes, so the prerendered <img> has width and height. */
+const COVER_SIZE: Record<string, { width: number; height: number }> = {
+  "/covers/a2a-interview.png": { width: 1876, height: 1080 },
+  "/covers/redspot.webp": { width: 1280, height: 720 },
+  "/covers/speaksure.webp": { width: 1280, height: 720 },
+  "/covers/shortomega.webp": { width: 1280, height: 720 },
+};
+
 /**
  * Cover art, or a muted panel carrying the logo when there is no screenshot
  * yet. The slot always renders so every card in a row is the same height and
@@ -21,11 +29,11 @@ function Cover({ work }: { work: Work }) {
       {work.cover ? (
         <Image
           alt={`${work.name} screenshot`}
-          className="object-cover"
-          fill
-          // Card width minus the 3rem of card padding, per breakpoint below.
+          className="h-full w-full object-cover"
+          height={(COVER_SIZE[work.cover] ?? { height: 720 }).height}
           sizes="(min-width: 1024px) 25rem, (min-width: 640px) 21rem, calc(100vw - 6rem)"
           src={work.cover}
+          width={(COVER_SIZE[work.cover] ?? { width: 1280 }).width}
         />
       ) : (
         <div className="flex h-full items-center justify-center">
