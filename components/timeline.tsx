@@ -94,7 +94,7 @@ function TimelineItem({ item }: { item: Job }) {
           )}
         </Card.Content>
 
-        {(item.stack && item.stack.length > 0) || item.article ? (
+        {(item.stack && item.stack.length > 0) || item.article || item.profile ? (
           <Card.Footer className="flex-col items-start gap-4">
             {item.stack && item.stack.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5">
@@ -107,8 +107,15 @@ function TimelineItem({ item }: { item: Job }) {
                 ))}
               </ul>
             ) : null}
-            {item.article ? (
-              <CardLink href={item.article}>Blog</CardLink>
+            {item.article || item.profile ? (
+              <div className="flex flex-wrap gap-2">
+                {item.article ? (
+                  <CardLink href={item.article}>Blog</CardLink>
+                ) : null}
+                {item.profile ? (
+                  <CardLink href={item.profile}>Mentee profile</CardLink>
+                ) : null}
+              </div>
             ) : null}
           </Card.Footer>
         ) : null}

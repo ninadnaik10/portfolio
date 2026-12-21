@@ -68,75 +68,62 @@ experience:
     location: Mumbai, India
     highlights:
       - >-
-        Engineered the integration and tool-execution layer that Commotion's Voice AI
-        agents call to act inside customers' real business systems. Built and
-        shipped 100+ enterprise connectors exposing 3,200+ agent-callable
-        actions and 325 webhook event triggers across 17 applications,
-        spanning SAP, Oracle Fusion, Salesforce, ServiceNow, Workday and 95+
-        other enterprise platforms.
+        Built the integrations that let Commotion's Voice AI agents take
+        actions in customers' business systems: 100+ connectors with 3,200+
+        actions an agent can call and 325 webhook triggers across 17 apps,
+        covering SAP, Oracle Fusion, Salesforce, ServiceNow, Workday and many
+        more.
       - >-
-        Delivered integrations end to end for 10+ named enterprise accounts
-        across Tata group companies and multinationals, from credential
-        negotiation with the customer's IT team through to production release:
-        a contact-centre Voice AI bot and an Accounts Payable invoice
-        automation pipeline for Tata Chemicals over SAP S/4HANA and Ariba,
-        IVR-facing actions for Genpact, and 22 customer-written Python scripts
-        ported into standard platform actions for HDFC ERGO.
+        Delivered integrations end to end for 10+ enterprise customers, from
+        getting credentials from their IT teams to the production release. This
+        included a Voice AI bot and an invoice automation pipeline for Tata
+        Chemicals on SAP S/4HANA and Ariba, IVR actions for Genpact, and 22 of
+        HDFC ERGO's own Python scripts turned into standard platform actions.
       - >-
-        Built MCP and A2A agent infrastructure with Commotion's integration
-        team: the FastAPI gateway fronting every tool call an agent makes.
-        Personally owned tool discovery, tool-call execution, the
-        authentication and authorization layer, and the latency-driven
-        optimisation of the gateway. Extended external A2A agents to full
-        OAuth by carrying credential references through the gRPC interface
-        instead of raw secrets, resolved at run time, and wrapped an external
-        MCP server as a first-class platform connector with credential
-        verification that fails at creation rather than at call time.
+        Worked on the FastAPI MCP gateway, built by Commotion's integration
+        team, that every agent tool call goes through. I owned tool discovery,
+        tool calls, authentication and authorization, and latency fixes. Added
+        full OAuth support for external A2A agents, passing a credential
+        reference over gRPC instead of the secret itself, and added an
+        external MCP server as a connector whose credentials are checked when
+        it is created, not when it is first used.
       - >-
-        Built and ran the load-test harness that simulated voice-call
-        concurrency against the MCP gateway: it holds persistent SSE sessions
-        through the MCP protocol handshake and issues tool calls on a
-        conversational cadence. Swept 40 to 500 concurrent sessions against pod
-        count, Gunicorn workers, CPU limits and tool type, capturing p50 to
-        p99 tail latency to set production pod sizing and the threshold for
-        scaling horizontally rather than vertically.
+        Built a load-testing tool that mimics live voice calls: each session
+        keeps an SSE connection open and makes tool calls at a conversational
+        pace. Tested 40 to 500 concurrent sessions across different pod
+        counts, worker counts, CPU limits and tool types, and used the p50 to
+        p99 latencies to decide production pod sizing and when to add more
+        pods instead of bigger ones.
       - >-
-        Diagnosed and fixed an OAuth flow that broke under pod autoscaling. The
-        SSE session was held in local process memory, so the provider's callback
-        could land on any pod while only one held the client's connection, a bug
-        invisible at one replica and guaranteed at scale. Replaced the in-memory
-        store with Redis Pub/Sub keyed by session ID to decouple session
-        ownership from request routing.
+        Fixed an OAuth flow that failed once the service ran on more than one
+        pod. The session lived in one pod's memory, but the OAuth callback
+        could reach any pod. Moved it to Redis Pub/Sub keyed by session ID, so
+        the right connection gets the result no matter which pod receives the
+        callback.
       - >-
-        Cut roughly 200 ms from every agent tool call in the gateway by
-        replacing a loopback HTTP self-call with an in-process handler, taking
-        p99 tool-call latency from about 300 ms to 100 ms.
+        Cut about 200 ms from every agent tool call by replacing an HTTP call
+        the gateway made to itself with a direct in-process call, bringing p99
+        latency from about 300 ms to 100 ms.
       - >-
-        Optimised the gateway's hottest query paths by adding composite
-        (name, enabled) indexes to the tool and A2A agent tables through
-        Alembic, the predicate executed on every single tool call and agent
-        invocation, cutting about 20 ms from the per-call lookup path, while
-        deliberately excluding a table whose lookups are always by primary key.
-        Fixed recurring "too many connections" errors in both the MCP gateway
-        and the integration service by replacing per-request Postgres clients
-        with cached connection pools: one hot connection kept alive, a cap of
-        five connections, and pools that evict themselves on fatal errors.
+        Added composite (name, enabled) Postgres indexes to the lookup that
+        runs on every tool call and agent call, saving about 20 ms per call.
+        Fixed repeated "too many connections" errors in both the MCP gateway
+        and the integration service by switching from a new Postgres client
+        per request to a shared connection pool: one connection kept warm, at
+        most five, and broken pools replaced automatically.
       - >-
-        Engineered enterprise authentication and authorization across OAuth 2.0
-        authorization-code and client-credentials flows. Customer credentials
-        are handled as references rather than raw secrets, resolved at run time,
-        and credential-scoped action maps mean an agent only sees the actions
-        its credential can run. Covers in-app SHA-256 SAML bearer assertion
-        signing for SAP SuccessFactors, which issues no refresh token, and a
-        multi-tenant fix replacing a hardcoded Atlassian cloudId that routed
-        every customer's requests to a single tenant.
+        Built OAuth 2.0 (authorization-code and client-credentials) and SAML
+        login for enterprise apps. Credentials are stored as references and
+        looked up at run time, and each agent only sees the actions its
+        credential allows. Also added SAML assertion signing for SAP
+        SuccessFactors and fixed a bug that sent every customer's Atlassian
+        requests to the same tenant.
       - >-
-        Hardened the platform's security and supply chain: cleared Trivy and
-        Black Duck Polaris findings through non-root container execution,
-        read-only root filesystems, dropped capabilities and dependency
-        patching; eliminated a raw interpolated-SQL write path in favour of
-        parameterised queries over a pooled connection; and drove lockfile
-        pinned builds so dependency versions cannot drift between environments.
+        Improved security: fixed Trivy and Black Duck Polaris findings by
+        running containers as non-root with read-only filesystems and patched
+        dependencies, replaced string-built SQL with parameterised queries,
+        and pinned dependencies with lockfiles so every environment builds the
+        same way.
       - Promoted from Backend Developer Intern (January 2025 – June 2025).
     stack: [NestJS, TypeScript, Python, FastAPI, MCP, A2A, PostgreSQL, MongoDB, Redis, gRPC, GraphQL, Kubernetes, Helm, OAuth2.0, SAML, JWT, Docker]
 
@@ -150,29 +137,25 @@ experience:
     location: Mumbai, India
     highlights:
       - >-
-        Built a GPT-powered WhatsApp recruitment chatbot in NestJS, GraphQL and
-        WebSocket API that talked to candidates on the recruiter's behalf. It
-        asked preliminary screening questions about the job description and
-        collected the answers, sent the JD as a PDF whenever a candidate asked
-        for it, and collected resumes over WhatsApp into Amazon S3.
+        Built a GPT-powered WhatsApp chatbot (NestJS, GraphQL, WebSocket) that
+        screened job candidates for recruiters: it asked screening questions,
+        sent the job description as a PDF on request, and saved resumes to
+        Amazon S3.
       - >-
-        Handled voice replies as well as text: when a candidate answered with
-        an audio message, the bot fetched the audio file, transcribed it and
-        stored the transcribed response.
+        Supported voice replies: the bot downloaded a candidate's audio
+        message, transcribed it and saved the text.
       - >-
-        Built a WhatsApp-style chat interface in React.js inside Twenty CRM so
-        the recruiting team could follow each candidate's conversation, with
-        the candidate's status from the CRM shown alongside the chat.
+        Built a WhatsApp-style chat view in React.js inside Twenty CRM so
+        recruiters could follow each conversation next to the candidate's
+        status.
       - >-
-        Cut the CRM server's AWS EC2 cost by 75%. The NestJS (Twenty CRM) app
-        was served and built on the same t2.large, so every CI/CD build slowed
-        the live app and the instance sat oversized between builds. Moved
-        serving to a t2.small and wrote a bash deployment script that launches
-        a t2.large from an AMI only for each build, copies the compiled output
-        to the server over SCP, then terminates the build instance.
+        Cut the CRM server's AWS EC2 cost by 75%. Builds and the live app
+        shared one large server, so builds slowed the app. Moved the app to a
+        smaller server and wrote a bash script that starts a large server only
+        for each build, copies the output over, then shuts it down.
       - >-
-        Consolidated the Python backend from four smaller EC2 instances into a
-        single t2.large, a further 10.8% saving.
+        Merged the Python backend from four small EC2 servers into one, saving
+        a further 10.8%.
     stack: [NestJS, React.js, GraphQL, WebSocket, Amazon S3, Twenty CRM, AWS EC2, Bash]
     # article: https://gist.github.com/ninadnaik10/7e9faf7f9d68035a5fe5a89a3a599c0d
 
@@ -186,12 +169,11 @@ experience:
     location: Mumbai, India
     highlights:
       - >-
-        Implemented CRM systems and processes using Zoho and built WhatsApp
-        Business API automation in Deluge, boosting lead nurturing and
-        conversion rate.
+        Set up the Zoho CRM and automated WhatsApp Business messages in Deluge
+        to follow up with leads and convert more of them.
       - >-
-        Installed and configured CentOS on a server and set up networking
-        devices and a GSM gateway for telecommunications.
+        Installed CentOS on a server and set up the network devices and a GSM
+        gateway for phone calls.
     stack: [Zoho, Deluge, CentOS, Networking]
 
 # Mentorships and programmes render as a timeline; contributions as cards.
@@ -203,21 +185,35 @@ open_source:
       type: Spring 2026
       url: https://mentorship.lfx.linuxfoundation.org/project/53378ec5-48d7-4c49-a01f-8cbd3948db3d
       article: https://tech.ninadnaik.me/lfx-lkmp
+      profile: https://mentorship.linuxfoundation.org/mentees/27cc932c-c3c9-41d2-afdc-fee8e82af5f5
       start: March 2026
       end: August 2026
       highlights:
         - >-
-          Graduated with 11 patches contributed to the Linux kernel mainline,
-          and published a blog sharing the experience.
+          Selected from 693 applicants and mentored by Shuah Khan and Brigham
+          Campbell. Graduated with 11 patches accepted into the Linux kernel
+          mainline, and wrote a blog post about the experience.
         - >-
-          Converted text-based Devicetree bindings to JSON Schema, and fixed
-          documentation links, typos and driver error handling.
+          Converted 4 Devicetree bindings from plain text to JSON Schema
+          (MediaTek mt6311 regulator, Cavium Octeon SPI, Broadcom bcm6358 LEDs
+          and LaCie ns2 LEDs), checked with dt_binding_check.
         - >-
-          Worked within the kernel development workflow, patch submission and
-          review cycles, using cscope, Coccinelle and smatch for static
-          analysis.
-        - Selected for the programme from 693 applicants.
-      stack: [C, Linux Kernel, Devicetree, JSON Schema, Coccinelle, smatch]
+          Went through up to four review rounds per patch with subsystem
+          maintainers, reworking schemas,
+          examples, maintainer entries and patch tags based on their feedback.
+        - >-
+          Fixed 2 driver error-reporting issues found with Coccinelle: switched
+          the mcp16502 regulator to dev_err_probe() so expected probe deferrals
+          no longer log false errors, and used %pe in bcm63138 LEDs to print
+          readable error names.
+        - >-
+          Fixed 5 documentation issues: dead links in the ALSA, amd-pstate,
+          hwmon and KVM AMD Memory Encryption docs, and a typo.
+        - >-
+          Learned the kernel workflow end to end: checkpatch.pl,
+          get_maintainers.pl, cscope, Coccinelle and Smatch, plus reproducing
+          syzbot reports in QEMU with GDB.
+      stack: [C, Linux Kernel, Devicetree, JSON Schema, Coccinelle, Smatch, QEMU, GDB]
 
   contributions:
     - name: Linux Kernel
@@ -291,14 +287,16 @@ projects:
     repo: https://github.com/ninadnaik10/shortomega
     article: https://tech.ninadnaik.me/using-redis-as-a-primary-database
 
-  # - name: CodeIt
-  #   logo: /logos/codeit.png
-  #   description: >-
-  #     A specialised online coding platform for instructors to create groups,
-  #     post coding challenges, and review learners' solution submissions.
-  #   stack: [React, Firebase, AWS]
-  #   url: https://codeit-web.onrender.com/
-  #   repo: https://github.com/ninadnaik10/codeit
+  - name: CodeIt
+    cover: /covers/codeit.webp
+    description: >-
+      A coding practice and exam platform. Users solve problems in the
+      browser, and the backend runs and grades their code through Judge0, so
+      the browser never talks to the code runner directly. Covered by unit and
+      Playwright end-to-end tests.
+    stack: [React.js, TypeScript, Tailwind CSS, FastAPI, MongoDB, JWT, Docker, Playwright]
+    url: https://codeit.ninadnaik.me/
+    repo: https://github.com/ninadnaik10/codeit
 
   # - name: PassVault
   #   logo: /logos/passvault.png
@@ -355,54 +353,55 @@ research:
   - title: Evaluating Human Speech Confidence with Deep Learning Techniques
     authors: Ninad Naik et al.
     venue: ICCIS 2025 - BITS Pilani, Goa
+    venue_url: https://www.scrs.in/conference/iccis2025
     date: September 2025
     status: >-
       Presented at the 7th International Conference on Communication and
       Intelligent Systems, 26 to 27 September 2025. Accepted for publication in
       the SCOPUS-indexed Springer Lecture Notes in Networks and Systems series.
     summary: >-
-      An automated system that classifies perceived speaker confidence on a
-      five-point scale from audio alone, built to make confidence assessment
-      and feedback scalable.
+      A system that rates how confident a speaker sounds on a 1 to 5 scale,
+      using only their audio, so confidence feedback can be given at scale.
     highlights:
       - >-
-        Framed the task as five-way classification of perceived confidence from
-        speech, where the hardest problem is that there is no ground truth to
-        measure against: the dataset is the definition of the target, so every
-        choice about speakers, labels and clip length changes what the model
-        learns to detect.
+        There is no objective measure of confidence, so the dataset itself
+        defines what the model learns. Choices about speakers, labels and clip
+        length all shape the result.
       - >-
-        Seeded a dataset of 751 thirty-second audio clips with no recording
-        budget, drawing from YouTube, TED and TEDx talks and recordings by
-        seven volunteers, and choosing sources where the confidence label is
-        inferable from context: early videos of creators who later became well
-        known for the low-confidence class, rehearsed conference speakers for
-        the high-confidence class. The result spans a far wider range of ages,
-        genders, accents and recording conditions than a self-recorded set
-        could.
+        Building the dataset was the hardest part. The first version had about
+        250 clips recorded by our team and friends, all aged around 21 to 22,
+        and models trained on it did not work well for other ages, genders,
+        speaking styles or recording setups.
       - >-
-        Had four annotators rate every clip on a 1 to 5 Likert scale and took
-        the mode as the final label, measuring agreement at a mean Cohen's
-        Kappa of 0.6203 and a Fleiss' Kappa of 0.6193. That figure is the
-        practical ceiling for the task: four humans labelling the same clip
-        agree only to that degree, so this is genuinely subjective rather than
-        simply noisy.
+        Rebuilt it to 751 thirty-second clips with no recording budget, from
+        YouTube, TED and TEDx talks and seven volunteers. Early videos of
+        creators who later became famous gave low-confidence examples, and
+        rehearsed TED talks gave high-confidence ones, covering many ages,
+        genders, accents and recording setups. This rebuild improved test
+        accuracy more than any change of model or feature.
       - >-
-        Compared traditional acoustic features against learned ones, extracting
-        MFCCs alongside Wav2Vec2 embeddings from wav2vec2-base-960h, taking the
-        (T, 768) hidden states through temporal mean pooling into a single
-        768-dimensional vector and standardising with StandardScaler.
+        Four annotators rated every clip on a 1 to 5 Likert scale, and the mode
+        of the four ratings became the label. Their agreement (mean Cohen's
+        Kappa 0.6203, Fleiss' Kappa 0.6193) shows how subjective the task is,
+        and sets a realistic ceiling for any model.
       - >-
-        Evaluated Logistic Regression, a multilayer perceptron and a Fuzzy
-        Hypersphere Neural Network under 5-fold stratified cross-validation,
-        reducing the Wav2Vec2 features from 768 to 128 dimensions with
-        SelectKBest on the ANOVA F-value for the FHNN.
+        Compared classic acoustic features (MFCCs) with learned Wav2Vec2
+        embeddings from wav2vec2-base-960h. Each clip's (T, 768) hidden states
+        were mean-pooled over time into one 768-dimensional vector, then
+        standardised with StandardScaler.
       - >-
-        Wav2Vec2 with an MLP gave the best exact accuracy at 0.59, FHNN with
-        MFCCs the best macro F1 at 0.62, and both beat the Logistic Regression
-        baseline at 0.47. The non-linear models reached 0.94 to 0.96 relaxed
-        accuracy, counting a prediction within one confidence level as correct,
-        so predictions land close to the human label even when not exact.
+        Tested Logistic Regression, a multilayer perceptron (MLP) and a Fuzzy
+        Hypersphere Neural Network (FHNN) with 5-fold stratified
+        cross-validation. For the FHNN, Wav2Vec2 features were reduced from 768
+        to 128 dimensions with SelectKBest using the ANOVA F-value.
+      - >-
+        Wav2Vec2 with the MLP had the best exact accuracy (0.59), FHNN with
+        MFCCs the best macro F1 (0.62), both beating the 0.47 baseline. Counting
+        a prediction within one level as correct, the models scored 0.94 to
+        0.96, so they land close to the human rating even when not exact.
+      - >-
+        The model is used in SpeakSure, an interview app that combines it with
+        transcription and LLM-generated feedback.
     url: https://scrs.in/verify.html?file=rmyb9a80119.pdf
     url_label: Certificate
     # project: SpeakSure

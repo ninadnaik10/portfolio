@@ -2,7 +2,6 @@ import { Separator } from "@heroui/react";
 
 import { SocialLinks } from "@/components/social-links";
 import type { Content } from "@/lib/content";
-import { LFX_MENTEE } from "@/lib/seo";
 
 export function SiteFooter({
   footer,
@@ -49,15 +48,6 @@ export function SiteFooter({
               href="/llms-full.txt"
             >
               /llms-full.txt
-            </a>
-          </p>
-          <p className="mt-1.5">
-            <a
-              className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
-              href={LFX_MENTEE}
-              rel="noopener noreferrer"
-            >
-              LFX mentee profile
             </a>
           </p>
         </div>

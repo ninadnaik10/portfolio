@@ -46,6 +46,8 @@ export interface Job {
   stack?: string[];
   /** Optional write-up about this work. */
   article?: string;
+  /** Optional personal profile page for this programme. */
+  profile?: string;
 }
 
 export interface Work {
@@ -84,6 +86,8 @@ export interface Paper {
   title: string;
   authors?: string;
   venue?: string;
+  /** Optional conference page, linked from the venue name. */
+  venue_url?: string;
   date?: string;
   status?: string;
   summary?: string;

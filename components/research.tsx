@@ -47,7 +47,18 @@ function PaperCard({ paper }: { paper: Paper }) {
           {paper.venue ? (
             <>
               {paper.authors ? <span className="sep">/</span> : null}
-              <span>{paper.venue}</span>
+              {paper.venue_url ? (
+                <a
+                  className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
+                  href={paper.venue_url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {paper.venue}
+                </a>
+              ) : (
+                <span>{paper.venue}</span>
+              )}
             </>
           ) : null}
         </Card.Description>

@@ -146,7 +146,11 @@ export function buildLlmsFull(): string {
     out.push("## Research", "");
     for (const paper of research) {
       const authors = paper.authors ? `, ${paper.authors}` : "";
-      const venue = paper.venue ? `, ${paper.venue}` : "";
+      const venue = paper.venue
+        ? paper.venue_url
+          ? `, [${paper.venue}](${paper.venue_url})`
+          : `, ${paper.venue}`
+        : "";
       out.push(`- **${paper.title}**${authors}${venue}`);
       if (paper.status) out.push(`  - ${line(paper.status)}`);
       if (paper.summary) out.push(`  - ${line(paper.summary)}`);

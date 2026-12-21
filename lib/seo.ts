@@ -17,7 +17,7 @@ export const POLICY = "ai-train=yes, search=yes, ai-input=yes";
 export const DISCOVERY_LINK =
   '</llms.txt>; rel="describedby"; type="text/plain"';
 
-/** Visible in the footer, so it may also appear in Person sameAs. */
+/** Visible in the LFX card, so it may also appear in Person sameAs. */
 export const LFX_MENTEE =
   "https://mentorship.linuxfoundation.org/mentees/27cc932c-c3c9-41d2-afdc-fee8e82af5f5";
 export const LFX_PROGRAM =
