@@ -3,6 +3,7 @@ import { JetBrains_Mono, Open_Sans } from "next/font/google";
 import Script from "next/script";
 
 import { Providers } from "@/app/providers";
+import { MicrosoftClarity } from "@/components/clarity";
 import { getContent } from "@/lib/content";
 import {
   LFX_MENTEE,
@@ -28,6 +29,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const GA_ID = "G-DXE20LWGMY";
+const CLARITY_ID = "zzrqrxusy6";
 
 const { about, profile, socials } = getContent();
 const visibleDescription = about[0] ?? PAGE_DESCRIPTION;
@@ -127,6 +129,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
         />
         <Providers>{children}</Providers>
+        <MicrosoftClarity projectId={CLARITY_ID} />
 
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}

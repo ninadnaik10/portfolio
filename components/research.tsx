@@ -2,6 +2,7 @@ import { Card } from "@heroui/react";
 
 import { CardLink } from "@/components/card-link";
 import { Expandable } from "@/components/expandable";
+import { LogoAvatar } from "@/components/logo-avatar";
 import { Section } from "@/components/section";
 import {
   COLLAPSE_OVER_CHARS,
@@ -27,41 +28,48 @@ function PaperCard({ paper }: { paper: Paper }) {
 
   return (
     <Card>
-      <Card.Header>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <Card.Title className="text-xl font-bold tracking-tight text-pretty sm:text-2xl">
-            {paper.title}
-          </Card.Title>
-          {paper.date ? (
-            <span className="text-muted font-mono text-xs whitespace-nowrap">
-              {paper.date}
-            </span>
-          ) : null}
+      <Card.Header className="flex-row items-start gap-4">
+        <LogoAvatar
+          alt={paper.publisher ?? paper.title}
+          fallback={paper.logoFallback}
+          src={paper.logo}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <Card.Title className="text-xl font-bold tracking-tight text-pretty sm:text-2xl">
+              {paper.title}
+            </Card.Title>
+            {paper.date ? (
+              <span className="text-muted font-mono text-xs whitespace-nowrap">
+                {paper.date}
+              </span>
+            ) : null}
+          </div>
+          <Card.Description className="text-muted mt-1.5 flex flex-wrap items-center gap-x-2 text-sm">
+            {paper.authors ? (
+              <span className="text-foreground font-semibold">
+                {paper.authors}
+              </span>
+            ) : null}
+            {paper.venue ? (
+              <>
+                {paper.authors ? <span className="sep">/</span> : null}
+                {paper.venue_url ? (
+                  <a
+                    className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
+                    href={paper.venue_url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {paper.venue}
+                  </a>
+                ) : (
+                  <span>{paper.venue}</span>
+                )}
+              </>
+            ) : null}
+          </Card.Description>
         </div>
-        <Card.Description className="text-muted mt-1.5 flex flex-wrap items-center gap-x-2 text-sm">
-          {paper.authors ? (
-            <span className="text-foreground font-semibold">
-              {paper.authors}
-            </span>
-          ) : null}
-          {paper.venue ? (
-            <>
-              {paper.authors ? <span className="sep">/</span> : null}
-              {paper.venue_url ? (
-                <a
-                  className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
-                  href={paper.venue_url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  {paper.venue}
-                </a>
-              ) : (
-                <span>{paper.venue}</span>
-              )}
-            </>
-          ) : null}
-        </Card.Description>
       </Card.Header>
 
       {paper.summary || highlights.length > 0 ? (

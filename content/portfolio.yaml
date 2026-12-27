@@ -186,6 +186,11 @@ open_source:
       url: https://mentorship.lfx.linuxfoundation.org/project/53378ec5-48d7-4c49-a01f-8cbd3948db3d
       article: https://tech.ninadnaik.me/lfx-lkmp
       profile: https://mentorship.linuxfoundation.org/mentees/27cc932c-c3c9-41d2-afdc-fee8e82af5f5
+      links:
+        - label: LFX portal
+          url: https://mentorship.lfx.linuxfoundation.org/project/53378ec5-48d7-4c49-a01f-8cbd3948db3d
+        - label: LKMP wiki
+          url: https://wiki.linuxfoundation.org/lkmp
       start: March 2026
       end: August 2026
       highlights:
@@ -354,6 +359,8 @@ research:
     authors: Ninad Naik et al.
     venue: ICCIS 2025 - BITS Pilani, Goa
     venue_url: https://www.scrs.in/conference/iccis2025
+    publisher: Springer Nature
+    logo: /logos/springer-nature.png
     date: September 2025
     status: >-
       Presented at the 7th International Conference on Communication and

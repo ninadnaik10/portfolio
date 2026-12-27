@@ -48,6 +48,8 @@ export interface Job {
   article?: string;
   /** Optional personal profile page for this programme. */
   profile?: string;
+  /** Further buttons in the card footer, after the two above. */
+  links?: { label: string; url: string }[];
 }
 
 export interface Work {
@@ -88,6 +90,11 @@ export interface Paper {
   venue?: string;
   /** Optional conference page, linked from the venue name. */
   venue_url?: string;
+  /** Names the `logo`, for its alt text. */
+  publisher?: string;
+  logo?: string;
+  /** Initials to show when there is no usable logo. Set by the loader. */
+  logoFallback?: string;
   date?: string;
   status?: string;
   summary?: string;
@@ -220,7 +227,9 @@ function loadContent(): Content {
     },
       skills: content.skills ?? [],
     education: content.education ?? [],
-    research: content.research ?? [],
+    research: (content.research ?? []).map((paper) =>
+      attachLogo(paper, paper.publisher ?? paper.title),
+    ),
     footer: content.footer,
   };
 }
