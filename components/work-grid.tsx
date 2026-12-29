@@ -49,7 +49,7 @@ function WorkCard({ work }: { work: Work }) {
             </span>
           ) : null}
           {primary ? (
-            <ArrowUpRightIcon className="text-muted group-hover:text-accent mt-1 size-4 shrink-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRightIcon className="text-muted group-hover:text-accent mt-1 size-4 shrink-0 transition-[color,translate] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           ) : null}
         </Card.Title>
         </div>

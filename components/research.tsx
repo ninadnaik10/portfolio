@@ -1,30 +1,35 @@
 import { Card } from "@heroui/react";
 
 import { CardLink } from "@/components/card-link";
-import { Expandable } from "@/components/expandable";
 import { LogoAvatar } from "@/components/logo-avatar";
 import { Section } from "@/components/section";
-import {
-  COLLAPSE_OVER_CHARS,
-  Highlight,
-  PREVIEW_BULLETS,
-} from "@/components/timeline";
+import { Highlights } from "@/components/timeline";
 import type { Paper } from "@/lib/content";
+
+function PaperVenue({ paper }: { paper: Paper }) {
+  if (!paper.venue) return null;
+
+  return (
+    <>
+      {paper.authors ? <span className="sep">/</span> : null}
+      {paper.venue_url ? (
+        <a
+          className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
+          href={paper.venue_url}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {paper.venue}
+        </a>
+      ) : (
+        <span>{paper.venue}</span>
+      )}
+    </>
+  );
+}
 
 function PaperCard({ paper }: { paper: Paper }) {
   const highlights = paper.highlights ?? [];
-  // Same rule as a job card: collapse on total characters, not bullet count.
-  const collapses =
-    highlights.join(" ").length > COLLAPSE_OVER_CHARS &&
-    highlights.length > PREVIEW_BULLETS + 1;
-
-  const bullets = (
-    <ul className="space-y-2.5">
-      {highlights.map((highlight) => (
-        <Highlight highlight={highlight} key={highlight.slice(0, 40)} />
-      ))}
-    </ul>
-  );
 
   return (
     <Card>
@@ -51,23 +56,7 @@ function PaperCard({ paper }: { paper: Paper }) {
                 {paper.authors}
               </span>
             ) : null}
-            {paper.venue ? (
-              <>
-                {paper.authors ? <span className="sep">/</span> : null}
-                {paper.venue_url ? (
-                  <a
-                    className="hover:text-foreground underline decoration-1 underline-offset-4 transition-colors"
-                    href={paper.venue_url}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    {paper.venue}
-                  </a>
-                ) : (
-                  <span>{paper.venue}</span>
-                )}
-              </>
-            ) : null}
+            <PaperVenue paper={paper} />
           </Card.Description>
         </div>
       </Card.Header>
@@ -79,13 +68,7 @@ function PaperCard({ paper }: { paper: Paper }) {
               {paper.summary}
             </p>
           ) : null}
-          {highlights.length > 0 ? (
-            collapses ? (
-              <Expandable>{bullets}</Expandable>
-            ) : (
-              bullets
-            )
-          ) : null}
+          {highlights.length > 0 ? <Highlights items={highlights} /> : null}
         </Card.Content>
       ) : null}
 
