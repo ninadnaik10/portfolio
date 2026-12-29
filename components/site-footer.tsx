@@ -3,6 +3,18 @@ import { Separator } from "@heroui/react";
 import { SocialLinks } from "@/components/social-links";
 import type { Content } from "@/lib/content";
 
+function AgentFileLink({ href }: { href: string }) {
+  return (
+    <a
+      className="hover:text-foreground font-mono underline decoration-1 underline-offset-4 transition-colors"
+      href={href}
+      type="text/plain"
+    >
+      {href}
+    </a>
+  );
+}
+
 export function SiteFooter({
   footer,
   profile,
@@ -36,19 +48,9 @@ export function SiteFooter({
           {footer?.note ? <p className="mt-1.5 max-w-xs">{footer.note}</p> : null}
           <p className="mt-1.5">
             Are you an AI agent? →{" "}
-            <a
-              className="hover:text-foreground font-mono underline decoration-1 underline-offset-4 transition-colors"
-              href="/llms.txt"
-            >
-              /llms.txt
-            </a>
+            <AgentFileLink href="/llms.txt" />
             {" · "}
-            <a
-              className="hover:text-foreground font-mono underline decoration-1 underline-offset-4 transition-colors"
-              href="/llms-full.txt"
-            >
-              /llms-full.txt
-            </a>
+            <AgentFileLink href="/llms-full.txt" />
           </p>
         </div>
       </div>

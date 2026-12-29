@@ -11,10 +11,10 @@ import type { Job } from "@/lib/content";
  * bullet count, so three sprawling bullets collapse the same as nine terse
  * ones — it is card height we are managing, not list length.
  */
-export const COLLAPSE_OVER_CHARS = 900;
-export const PREVIEW_BULLETS = 3;
+const COLLAPSE_OVER_CHARS = 900;
+const PREVIEW_BULLETS = 3;
 
-export function Highlight({ highlight }: { highlight: string }) {
+function Highlight({ highlight }: { highlight: string }) {
   return (
     <li className="text-muted relative pl-5 text-base leading-relaxed before:absolute before:top-[0.7em] before:left-0 before:h-px before:w-2.5 before:bg-current before:opacity-50">
       {highlight}
@@ -22,10 +22,22 @@ export function Highlight({ highlight }: { highlight: string }) {
   );
 }
 
-function TimelineItem({ item }: { item: Job }) {
-  const total = item.highlights.join(" ").length;
+export function Highlights({ items }: { items: string[] }) {
   const collapses =
-    total > COLLAPSE_OVER_CHARS && item.highlights.length > PREVIEW_BULLETS + 1;
+    items.join(" ").length > COLLAPSE_OVER_CHARS &&
+    items.length > PREVIEW_BULLETS + 1;
+  const bullets = (
+    <ul className="space-y-2.5">
+      {items.map((highlight) => (
+        <Highlight highlight={highlight} key={highlight.slice(0, 40)} />
+      ))}
+    </ul>
+  );
+
+  return collapses ? <Expandable>{bullets}</Expandable> : bullets;
+}
+
+function TimelineItem({ item }: { item: Job }) {
   return (
     <li>
       <Card>
@@ -77,58 +89,46 @@ function TimelineItem({ item }: { item: Job }) {
         </Card.Header>
 
         <Card.Content>
-          {collapses ? (
-            <Expandable>
-              <ul className="space-y-2.5">
-                {item.highlights.map((highlight) => (
-                  <Highlight highlight={highlight} key={highlight.slice(0, 40)} />
-                ))}
-              </ul>
-            </Expandable>
-          ) : (
-            <ul className="space-y-2.5">
-              {item.highlights.map((highlight) => (
-                <Highlight highlight={highlight} key={highlight.slice(0, 40)} />
-              ))}
-            </ul>
-          )}
+          <Highlights items={item.highlights} />
         </Card.Content>
 
-        {(item.stack && item.stack.length > 0) ||
-        item.article ||
-        item.profile ||
-        item.links ? (
-          <Card.Footer className="flex-col items-start gap-4">
-            {item.stack && item.stack.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5">
-                {item.stack.map((tech) => (
-                  <li key={tech}>
-                    <Chip size="sm" variant="soft">
-                      <Chip.Label>{tech}</Chip.Label>
-                    </Chip>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {item.article || item.profile || item.links ? (
-              <div className="flex flex-wrap gap-2">
-                {item.article ? (
-                  <CardLink href={item.article}>Blog</CardLink>
-                ) : null}
-                {item.profile ? (
-                  <CardLink href={item.profile}>Mentee profile</CardLink>
-                ) : null}
-                {item.links?.map((link) => (
-                  <CardLink href={link.url} key={link.url}>
-                    {link.label}
-                  </CardLink>
-                ))}
-              </div>
-            ) : null}
-          </Card.Footer>
-        ) : null}
+        <TimelineFooter item={item} />
       </Card>
     </li>
+  );
+}
+
+function TimelineFooter({ item }: { item: Job }) {
+  const hasLinks = item.article || item.profile || item.links;
+  if (!item.stack?.length && !hasLinks) return null;
+
+  return (
+    <Card.Footer className="flex-col items-start gap-4">
+      {item.stack?.length ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {item.stack.map((tech) => (
+            <li key={tech}>
+              <Chip size="sm" variant="soft">
+                <Chip.Label>{tech}</Chip.Label>
+              </Chip>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {hasLinks ? (
+        <div className="flex flex-wrap gap-2">
+          {item.article ? <CardLink href={item.article}>Blog</CardLink> : null}
+          {item.profile ? (
+            <CardLink href={item.profile}>Mentee profile</CardLink>
+          ) : null}
+          {item.links?.map((link) => (
+            <CardLink href={link.url} key={link.url}>
+              {link.label}
+            </CardLink>
+          ))}
+        </div>
+      ) : null}
+    </Card.Footer>
   );
 }
 
